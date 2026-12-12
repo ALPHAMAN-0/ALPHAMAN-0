@@ -5,3 +5,23 @@ dist/
 
 .DS_Store
 node_modules
+
+# Secrets never belong in this repo; only example env files may be committed.
+.env
+.env.*
+*.env
+!.env.example
+!.env.sample
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+credentials.json
+service-account*.json
+client_secret*.json
+token.json
