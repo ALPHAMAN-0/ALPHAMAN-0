@@ -269,6 +269,10 @@ ${icon(l.icon, { x: pad, y: (h - mh) / 2, w: mw, h: mh, t, color: l.primary ? t.
 // it). A README image cannot take a click, so the clicks are part of the
 // show. A phone gets three of the cursors and its own layouts.
 //
+// The blocks show the real contents, taken from the data below at build
+// time: link labels, project titles, learning topics, stack logos and the
+// Shasroi Bazar figures.
+//
 // To change it: the cast, blocks, layouts and copy are here; the motion feel
 // is a preset in lib/swarm.mjs (brisk, default, showcase). A layout's `copy`
 // is what the Writer types into the hero, so it must be a fact from HERO, and
@@ -289,6 +293,9 @@ const SWARM = {
     { id: 'reviewer', name: 'Reviewer', role: 'reviewer', speed: 0.94 },
   ],
   narrowCast: ['architect', 'writer', 'reviewer'],
+  // The Stack block shows these logos (by their STACK label) and counts the
+  // rest; they are the lightest marks, since each one is inlined once.
+  stackLogos: ['TypeScript', 'Python', 'C#', 'JavaScript', 'Node.js', 'Next.js', '.NET', 'Django', 'FastAPI', 'Tailwind CSS', 'MongoDB', 'OpenAI', 'Claude', 'PyTorch', 'TensorFlow', 'Docker', 'Vercel', 'Git'],
   // [fill, ink on the fill]: white ink holds 4.5:1 on each light fill, and
   // GitHub's near-black holds it on each dark one.
   colors: {
@@ -337,6 +344,28 @@ const SWARM = {
 // One alt for every size: a phone shows three of the cursors, so no count.
 const swarmLabel = `${SWARM.title}, an animated demo: labelled cursors sketch a wireframe of this profile, then rearrange it as a bento grid, a sidebar layout and back to one column, retyping the headline each time. It ends on the single-column layout.`
 
+// What each block shows, from the profile's own data (read when the panel is
+// drawn, after every data block below is defined).
+function swarmContent() {
+  const stack = STACK.flatMap(([, items]) => items)
+  const logos = SWARM.stackLogos.map((label) => {
+    const hit = stack.find(([name]) => name === label)
+    if (!hit) throw new Error(`SWARM.stackLogos: "${label}" is not in STACK`)
+    return hit[1]
+  })
+  const sentence = (s) => s[0] + s.slice(1).toLowerCase()
+  return {
+    // "Full-stack and AI engineer", then "Dhaka · BSc CSE, AIUB 2026".
+    hero: [HERO.role.split(' in ')[0], `${HERO.role.split(' in ')[1]} · ${HERO.about.split('. ')[0]}`],
+    links: LINKS.map((l) => ({ label: l.label, primary: Boolean(l.primary) })),
+    projects: PROJECTS.map((p) => p.title),
+    learning: NOW.learning.map((it) => it.topic),
+    stack: { logos, total: stack.length },
+    // The check the Shasroi Bazar window plays, then its summary cards.
+    shasroi: [['Onion (imported)', 'Tk 160/kg'], ['z-score', '3.32 > 2.5'], ...SUMMARY.map((c) => [sentence(c.label), c.after])],
+  }
+}
+
 function swarmSpec(size) {
   const cast = size === 'narrow' ? SWARM.cast.filter((c) => SWARM.narrowCast.includes(c.id)) : SWARM.cast
   return {
@@ -348,6 +377,7 @@ function swarmSpec(size) {
     geo: GEOMETRY[size],
     cast,
     blocks: SWARM.blocks,
+    content: swarmContent(),
     layouts: SWARM.layouts.map((l) => ({
       id: l.id,
       label: l.label,

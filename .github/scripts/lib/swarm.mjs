@@ -28,6 +28,7 @@
 // retypes it, and the Designer restyles it, whenever the layout changes.
 
 import { measure, text, rect, panel, doc } from './design.mjs'
+import { icon } from './icons.mjs'
 
 const f2 = (n) => +Number(n).toFixed(2)
 
@@ -439,40 +440,197 @@ function cursorShape(c, col, t, k) {
 <g class="${k}-f"><g transform="translate(10 14)"><path d="M0 2a2 2 0 0 1 2-2H${w}l-5 9 5 9H2a2 2 0 0 1-2-2Z" fill="${col.fill}"/>${text(c.name, { x: 7, y: 12.6, size: 10, weight: 600, fill: col.ink, mono: true })}</g></g>`
 }
 
-// Each block's contents, drawn to fit the smallest size any layout gives it.
-// `tl` is pinned to the top-left corner, `tr` to the top-right.
-function contents(b, base, t, look, layouts) {
+// The hero's own layer: its label, accent and avatar per layout token set,
+// drawn at the smallest size any layout gives it. `tl` is pinned to the
+// top-left corner, `tr` to the top-right. Other blocks carry only their label
+// here; their contents are fitted per size below.
+function contents(b, base, t, look, layouts, about = []) {
   const label = (fill, y = 16) => text(b.label, { x: 12, y, size: 10, weight: 600, fill, mono: true })
   const bar = (x, y, w, h, fill) => rect({ x, y, w, h, r: h / 2, fill })
-  if (b.id === 'hero') {
-    const tl = layouts
-      .map((l) => {
-        const k = look.tokens[l.id]
-        return `<g class="tk-${l.id}"${l === layouts[0] ? '' : ' opacity="0"'}>${label(k.label, 17)}${bar(12, 50, 28, 3, t.accent)}${bar(12, 60, 150, 5, k.bar)}${bar(12, 70, 104, 5, k.bar)}</g>`
-      })
-      .join('')
-    const tr = layouts.map((l) => `<g class="tk-${l.id}"${l === layouts[0] ? '' : ' opacity="0"'}><circle cx="-24" cy="24" r="13" fill="${look.tokens[l.id].bar}"/></g>`).join('')
-    return { tl, tr }
-  }
-  if (b.id === 'links') {
-    return { tl: `${label(t.muted)}${[0, 1, 2, 3].map((i) => rect({ x: 56 + i * 28, y: 7.5, w: 22, h: 9, r: 4.5, fill: t.surface, stroke: t.line })).join('')}` }
-  }
-  if (b.id === 'shasroi') {
-    return {
-      tl: `${label(t.muted, 17)}${bar(12, 27, 120, 5, t.line)}${bar(12, 38, 84, 5, t.line)}`,
-      tr: `${rect({ x: -54, y: 8, w: 42, h: 15, r: 7.5, fill: t.accent })}${text('Spike', { x: -33, y: 18.6, size: 9, weight: 600, fill: t.accentInk, anchor: 'middle', mono: true })}`,
+  if (b.id !== 'hero') return { tl: label(t.muted) }
+  // Two lines under the headline, fitted to the narrowest hero any layout
+  // gives (minus the avatar): the role, then the next fact if there is room.
+  const narrowest = Math.min(...layouts.map((l) => l.rects.hero.w))
+  const n = Math.floor((narrowest - 24) / (9.5 * GLYPH))
+  const sub = about.length ? lines(about[0], n, 2) : []
+  if (sub.length < 2 && about[1]) sub.push(cut(about[1], n))
+  const tl = layouts
+    .map((l) => {
+      const k = look.tokens[l.id]
+      const body = sub.length
+        ? sub.map((line, i) => text(line, { x: 12, y: 64 + i * 12, size: 9.5, fill: k.label, mono: true })).join('')
+        : `${bar(12, 60, 150, 5, k.bar)}${bar(12, 70, 104, 5, k.bar)}`
+      return `<g class="tk-${l.id}"${l === layouts[0] ? '' : ' opacity="0"'}>${label(k.label, 17)}${bar(12, 50, 28, 3, t.accent)}${body}</g>`
+    })
+    .join('')
+  const tr = layouts.map((l) => `<g class="tk-${l.id}"${l === layouts[0] ? '' : ' opacity="0"'}><circle cx="-24" cy="24" r="13" fill="${look.tokens[l.id].bar}"/></g>`).join('')
+  return { tl, tr }
+}
+
+// ------------------------------------------------------------- contents -----
+//
+// A block's real contents (link names, project titles, topics, logos, the
+// app's figures), drawn once for each size the layouts give it and fitted to
+// that size: chips flow and wrap, cards fill a grid, and whatever does not
+// fit is counted in a "+N" chip. A block shows the version for the size it
+// rests at; while it is carried only its label shows.
+
+const GLYPH = 0.6 // mono advance, in em
+const mw = (s, size) => glyphs(s).length * size * GLYPH
+
+/** Up to `max` lines of at most `n` glyphs, broken at spaces; a cut ends in … */
+function lines(s, n, max) {
+  const out = []
+  let line = ''
+  const words = String(s).split(' ')
+  for (let i = 0; i < words.length; i++) {
+    const next = line ? `${line} ${words[i]}` : words[i]
+    if (glyphs(next).length <= n) {
+      line = next
+      continue
+    }
+    if (line) out.push(line)
+    line = words[i]
+    if (out.length === max) {
+      line = ''
+      out[max - 1] = cut(`${out[max - 1]} ${words.slice(i).join(' ')}`, n)
+      break
     }
   }
-  if (b.id === 'projects') {
-    return { tl: `${label(t.muted)}${[0, 1, 2].map((i) => rect({ x: 12 + i * 50, y: 23, w: 44, h: 17, r: 3, fill: t.surface, stroke: t.line })).join('')}` }
+  if (line) out.push(line)
+  if (out.length > max) out.splice(max - 1, out.length, cut(out.slice(max - 1).join(' '), n))
+  return out.map((l) => cut(l, n))
+}
+const cut = (s, n) => (glyphs(s).length <= n ? s : `${glyphs(s).slice(0, Math.max(1, n - 1)).join('').trimEnd()}…`)
+
+/**
+ * Flow boxes of width `w` left to right inside `box`, wrapping rows; if they
+ * do not all fit, the last places are given up for a "+N" box of width
+ * `more(N)`. Returns the placed items, and `rest` (N) with its position.
+ */
+function flow(items, box, more) {
+  const { x0, y0, x1, y1, h, gap } = box
+  const out = []
+  let x = x0
+  let y = y0
+  for (const it of items) {
+    if (x + it.w > x1 && x > x0) {
+      x = x0
+      y += h + gap
+    }
+    if (y + h > y1 || x + it.w > x1) break
+    out.push({ ...it, x, y })
+    x += it.w + gap
   }
-  if (b.id === 'learning') {
-    return { tl: `${label(t.muted)}${[0, 1, 2].map((i) => rect({ x: 74 + i * 14, y: 7, w: 10, h: 10, r: 2, fill: t.surface, stroke: t.line })).join('')}` }
+  let rest = null
+  while (out.length < items.length) {
+    const n = items.length - out.length
+    const last = out.at(-1)
+    const at = last ? { x: last.x + last.w + gap, y: last.y } : { x: x0, y: y0 }
+    if (at.x + more(n) <= x1 || !last) {
+      rest = { n, ...at }
+      break
+    }
+    out.pop()
   }
-  if (b.id === 'stack') {
-    return { tl: `${label(t.muted, 15)}${[0, 1, 2, 3, 4].map((i) => rect({ x: 56 + i * 12, y: 7, w: 8, h: 8, r: 2, fill: t.faint })).join('')}` }
+  return { out, rest }
+}
+
+function fill(id, w, h, t, data, logo) {
+  // A thin block puts its contents on the label's line.
+  const inline = h < 52
+  const labelW = { links: mw('Links', 10), projects: mw('Projects', 10), learning: mw('Learning', 10), stack: mw('Stack', 10), shasroi: mw('Shasroi Bazar', 10) }[id] ?? 0
+  const area = inline ? { x0: 12 + labelW + 10, y0: 0, x1: w - 10, y1: h } : { x0: 12, y0: 26, x1: w - 12, y1: h - 8 }
+  const aw = area.x1 - area.x0
+  const ah = area.y1 - area.y0
+  const chip = (label, x, y, ch, { strong = false } = {}) =>
+    `${rect({ x, y, w: mw(label, 9) + 12, h: ch, r: ch / 2, fill: strong ? t.accentSoft : t.surface, stroke: strong ? undefined : t.line })}${text(label, { x: x + 6, y: y + ch / 2 + 3.2, size: 9, weight: strong ? 600 : 400, fill: strong ? t.accent : t.muted, mono: true })}`
+  const moreChip = (n, x, y, ch) => `${rect({ x, y, w: mw(`+${n}`, 9) + 12, h: ch, r: ch / 2, fill: 'none', stroke: t.border, style: 'stroke-dasharray:2 2' })}${text(`+${n}`, { x: x + 6, y: y + ch / 2 + 3.2, size: 9, fill: t.muted, mono: true })}`
+  const chipRow = (labels, strong = () => false) => {
+    const ch = 14
+    const top = Math.min((h - ch) / 2, 5)
+    const box = inline ? { ...area, y0: top, y1: top + ch, h: ch, gap: 4 } : { ...area, h: ch, gap: 4 }
+    const items = labels.map((label, i) => ({ label, i, w: mw(label, 9) + 12 }))
+    const { out, rest } = flow(items, box, (n) => mw(`+${n}`, 9) + 12)
+    return out.map((it) => chip(it.label, it.x, it.y, ch, { strong: strong(it.i) })).join('') + (rest ? moreChip(rest.n, rest.x, rest.y, ch) : '')
   }
-  return { tl: label(t.muted) }
+
+  if (id === 'links') return chipRow(data.links.map((l) => l.label), (i) => data.links[i].primary)
+
+  if (id === 'learning') {
+    if (inline || ah < 34) return chipRow(data.learning)
+    const rowH = 16
+    const rows = Math.max(1, Math.floor((ah + 2) / rowH))
+    const shown = data.learning.length > rows ? rows - 1 : data.learning.length
+    const n = Math.floor((aw - 14) / (9.5 * GLYPH))
+    const out = data.learning.slice(0, shown).map((topic, i) => {
+      const y = area.y0 + i * rowH
+      return `${rect({ x: area.x0, y: y + 3, w: 6, h: 6, r: 1.5, fill: t.accent })}${text(cut(topic, n), { x: area.x0 + 13, y: y + 9.5, size: 9.5, fill: t.ink, mono: true })}`
+    })
+    if (shown < data.learning.length) out.push(text(`+${data.learning.length - shown} more`, { x: area.x0 + 13, y: area.y0 + shown * rowH + 9.5, size: 9, fill: t.muted, mono: true }))
+    return out.join('')
+  }
+
+  if (id === 'projects') {
+    if (inline || ah < 56) return chipRow(data.projects)
+    const gap = 6
+    const cols = Math.max(1, Math.floor((aw + gap) / (76 + gap)))
+    const maxRows = Math.max(1, Math.floor((ah + gap) / (30 + gap)))
+    const cells = cols * maxRows
+    const n = data.projects.length
+    const rows = Math.min(maxRows, Math.ceil(n / cols))
+    const cw = (aw - (cols - 1) * gap) / cols
+    const chh = Math.min((ah - (rows - 1) * gap) / rows, 64)
+    const shown = n > cells ? cells - 1 : n
+    const per = Math.floor((cw - 12) / (9 * GLYPH))
+    const out = []
+    for (let i = 0; i < Math.min(n, cells); i++) {
+      const x = area.x0 + (i % cols) * (cw + gap)
+      const y = area.y0 + Math.floor(i / cols) * (chh + gap)
+      if (i === shown) {
+        out.push(`${rect({ x, y, w: f2(cw), h: f2(chh), r: 3, fill: 'none', stroke: t.border, style: 'stroke-dasharray:3 3' })}${text(`+${n - shown} more`, { x: x + 6, y: y + 13, size: 9, fill: t.muted, mono: true })}`)
+        break
+      }
+      const title = lines(data.projects[i], per, chh >= 30 ? 2 : 1)
+      const bars = chh >= 27 + 11 * title.length ? rect({ x: x + 6, y: f2(y + chh - 9), w: f2(cw * 0.45), h: 3, r: 1.5, fill: t.line }) : ''
+      out.push(`${rect({ x, y, w: f2(cw), h: f2(chh), r: 3, fill: t.surface, stroke: t.line })}${title.map((l, j) => text(l, { x: x + 6, y: y + 13 + j * 11, size: 9, weight: 600, fill: t.ink, mono: true })).join('')}${bars}`)
+    }
+    return out.join('')
+  }
+
+  if (id === 'stack') {
+    const size = inline ? Math.min(16, h - 8) : ah >= 60 ? 22 : 18
+    const top = Math.min((h - size) / 2, 4)
+    const box = inline ? { ...area, y0: top, y1: top + size, h: size, gap: 4 } : { ...area, h: size, gap: 6 }
+    const items = data.stack.logos.map((name) => ({ name, w: size }))
+    const extra = data.stack.total - data.stack.logos.length
+    const moreW = (n) => mw(`+${n}`, 9) + 12
+    const { out, rest } = flow(items, box, (n) => moreW(n + extra))
+    const pad = Math.round(size * 0.16)
+    const tiles = out.map((it) => `${rect({ x: it.x, y: it.y, w: size, h: size, r: 4, fill: t.tile, stroke: t.tileStroke === 'none' ? undefined : t.tileStroke })}${logo(it.name, it.x + pad, it.y + pad, size - 2 * pad)}`)
+    const left = (rest?.n ?? 0) + extra
+    const tail = out.at(-1)
+    const at = rest ?? (tail ? { x: tail.x + size + box.gap, y: tail.y } : { x: area.x0, y: box.y0 })
+    const fits = at.x + moreW(left) <= area.x1
+    const more = left && fits ? `${rect({ x: at.x, y: at.y + (size - 14) / 2, w: moreW(left), h: 14, r: 7, fill: 'none', stroke: t.border, style: 'stroke-dasharray:2 2' })}${text(`+${left}`, { x: at.x + 6, y: at.y + size / 2 + 3.2, size: 9, fill: t.muted, mono: true })}` : ''
+    return tiles.join('') + more
+  }
+
+  if (id === 'shasroi') {
+    const rowH = 15
+    const colW = 160
+    const cols = Math.max(1, Math.floor((aw + 16) / (colW + 16)))
+    const rows = Math.max(1, Math.floor((ah + 3) / rowH))
+    const cw = (aw - (cols - 1) * 16) / cols
+    const out = data.shasroi.slice(0, cols * rows).map(([key, value], i) => {
+      const x = area.x0 + Math.floor(i / rows) * (cw + 16)
+      const y = area.y0 + (i % rows) * rowH + 9
+      return `${text(key, { x, y, size: 9, fill: t.muted, mono: true })}${text(value, { x: f2(x + cw), y, size: 9, weight: 600, fill: t.ink, anchor: 'end', mono: true })}`
+    })
+    const badge = `${rect({ x: w - 54, y: 8, w: 42, h: 15, r: 7.5, fill: t.accent })}${text('Spike', { x: w - 33, y: 18.6, size: 9, weight: 600, fill: t.accentInk, anchor: 'middle', mono: true })}`
+    return out.join('') + badge
+  }
+  return ''
 }
 
 /**
@@ -501,6 +659,12 @@ export function swarm(spec, t, look) {
     anim(k, w.body, w.rest ? '' : ';opacity:0')
   }
   const colOf = (id) => look.cast[id]
+  // Each logo is defined once and placed with <use>, however often it shows.
+  const logos = new Map()
+  const logo = (name, x, y, size) => {
+    if (!logos.has(name)) logos.set(name, icon(name, { x: 0, y: 0, size: 16, t, onLight: true }).replace(/^<svg x="0" y="0" width="16" height="16"/, `<svg id="lg-${name}"`))
+    return `<use href="#lg-${name}" x="${f2(x)}" y="${f2(y)}" width="${size}" height="${size}"/>`
+  }
   const events = builds.flatMap((bd) => bd.events.map((e) => ({ ...e, bd })))
 
   // ---- blocks: position (frame and contents), size (frame only), rings.
@@ -525,10 +689,36 @@ export function swarm(spec, t, look) {
     stops.push([total, base])
     anim(`${k}-m`, frames(stops, total, (r) => `transform:translate(${f2(r.x - base.x)}px,${f2(r.y - base.y)}px)`))
     anim(`${k}-s`, frames(stops, total, (r) => `transform:scale(${+(r.w / base.w).toFixed(4)},${+(r.h / base.h).toFixed(4)})`))
-    const { tl, tr } = contents(b, base, t, look, layouts)
+    const { tl, tr } = contents(b, base, t, look, layouts, spec.content?.hero)
     if (tr) anim(`${k}-r`, frames(stops, total, (r) => `transform:translate(${f2(r.x + r.w - base.x - base.w)}px,${f2(r.y - base.y)}px)`))
     shown(`${k}-v`, [[drawn, Infinity]], { fadeIn: 0.01 })
     shown(`${k}-c`, [[ready, Infinity]], { fadeIn: 0.2 })
+    // Fitted contents, one version per size, swapped while the block is
+    // carried: the old one folds away at the press, the new one fills in at
+    // the drop.
+    let fitted = ''
+    if (spec.content && b.id !== 'hero') {
+      const sizes = [...new Set(layouts.map((l) => `${l.rects[b.id].w}x${l.rects[b.id].h}`))]
+      const open = new Map(sizes.map((z) => [z, []]))
+      const sz = (r) => `${r.w}x${r.h}`
+      for (const e of events) {
+        if (e.block !== b.id) continue
+        if (e.kind === 'draw') open.get(sz(e.to)).push([e.t1, Infinity])
+        else {
+          const cur = open.get(sz(e.from)).at(-1)
+          if (cur) cur[1] = e.t0 - 0.04
+          open.get(sz(e.to)).push([e.t1, Infinity])
+        }
+      }
+      fitted = sizes
+        .map((z, i) => {
+          const [w, h] = z.split('x').map(Number)
+          shown(`${k}-x${i}`, open.get(z), { fadeIn: 0.2, fadeOut: 0.08 })
+          const rest = open.get(z).at(-1)?.[1] === Infinity
+          return `<g class="${k}-x${i}"${rest ? '' : ' opacity="0"'}>${fill(b.id, w, h, t, spec.content, logo)}</g>`
+        })
+        .join('')
+    }
     const ringEls = [...rings].map(([id, list]) => {
       shown(`${k}-g-${id}`, list, { fadeIn: 0.05, fadeOut: 0.12 })
       return `<rect class="${k}-g-${id}" width="${base.w}" height="${base.h}" fill="none" stroke="${colOf(id).fill}" stroke-width="2" vector-effect="non-scaling-stroke"/>`
@@ -539,7 +729,7 @@ export function swarm(spec, t, look) {
         : `<rect width="${base.w}" height="${base.h}" fill="${t.bg}" stroke="${t.border}" vector-effect="non-scaling-stroke"/>`
     return `<g class="${k}-v" transform="translate(${base.x} ${base.y})">
 <g class="${k}-m"><g class="${k}-s o0">${frame}${ringEls.join('')}</g></g>
-<g class="${k}-m"><g class="${k}-c">${tl}</g></g>${tr ? `\n<g class="${k}-r"><g class="${k}-c" transform="translate(${base.w} 0)">${tr}</g></g>` : ''}
+<g class="${k}-m"><g class="${k}-c">${tl}</g>${fitted}</g>${tr ? `\n<g class="${k}-r"><g class="${k}-c" transform="translate(${base.w} 0)">${tr}</g></g>` : ''}
 </g>`
   })
 
@@ -716,7 +906,7 @@ export function swarm(spec, t, look) {
     h: geo.h,
     label: spec.label,
     css: `.o0{transform-origin:0 0}\n${css.join('\n')}`,
-    defs: `<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="${t.line}"/></pattern>`,
+    defs: `${[...logos.values()].join('')}<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="${t.line}"/></pattern>`,
     body: `${panel(t, { w: geo.w, h: geo.h, r: 18 })}
 ${text(spec.title, { x: geo.margin + 4, y: geo.barY + 19, size: 15, weight: 600, fill: t.ink })}
 ${subtitle}
