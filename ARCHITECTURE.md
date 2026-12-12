@@ -15,7 +15,7 @@ GitHub profile README repo (renders on github.com/ALPHAMAN-0). Markdown plus SVG
 | assets/ | Generated SVGs (dark, `-light`, `-narrow` for phones) plus the hand-made ascii-portrait.svg |
 | .github/scripts/render-static.mjs | Draws every static SVG and writes the README blocks |
 | .github/scripts/render-stats.mjs | Draws the stats card from the GitHub GraphQL API into dist/ (CI only) |
-| .github/scripts/lib/ | design.mjs (tokens, text, motion), icons.mjs (inline logos), diagram.mjs (card diagrams) |
+| .github/scripts/lib/ | design.mjs (tokens, text, motion), icons.mjs (inline logos), diagram.mjs (card diagrams), swarm.mjs (the Swarm rebuild panel: plan, schedule, motion presets, panel geometry) |
 | .github/scripts/icons/ | Real product logos from pinned sources, with licences |
 | .github/workflows/profile-assets.yml | `verify` drift check; `generate` snake + stats to the `output` branch |
 
@@ -51,6 +51,7 @@ flowchart TD
 ## Where things go
 
 - To change words, projects, links or the stack: edit the data blocks in `.github/scripts/render-static.mjs`, run it, commit `assets/` and README.md.
+- To change the Swarm rebuild panel: its cast, blocks, layouts and typed copy are the SWARM block in render-static.mjs; its motion feel is a preset in `lib/swarm.mjs` (brisk, default, showcase). A new layout needs rects for both `wide` and `narrow`.
 - To change availability or the learning cards: edit now.json, run the generator, commit.
 - To add a logo: fetch it into `.github/scripts/icons/` (see its README.md) and reference it by file name.
 - To change the stats card: edit `.github/scripts/render-stats.mjs`; CI publishes it to the `output` branch.

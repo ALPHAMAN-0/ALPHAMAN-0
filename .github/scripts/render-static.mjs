@@ -24,6 +24,7 @@ import { readFileSync } from 'node:fs'
 import { THEMES, esc, measure, wrap, text, panel, rect, doc, delay, EASE, adaptive } from './lib/design.mjs'
 import { icon, iconRatio, logoTile, usedIcons, WIDE, resetIcons } from './lib/icons.mjs'
 import { diagram, centerNodes, resetDiagrams } from './lib/diagram.mjs'
+import { swarm, PRESETS, GEOMETRY } from './lib/swarm.mjs'
 
 const OUT = 'assets'
 const NOW = JSON.parse(readFileSync('now.json', 'utf8'))
@@ -259,6 +260,107 @@ ${icon(l.icon, { x: pad, y: (h - mh) / 2, w: mw, h: mh, t, color: l.primary ? t.
 </g>`,
   })
 }
+
+// ============================================================ swarm =====
+//
+// Swarm Rebuild, the panel under the links: five labelled agent cursors, the
+// same roles that build this profile, draw a wireframe of the page and then
+// rebuild it into each other layout and back (lib/swarm.mjs plans and draws
+// it). A README image cannot take a click, so the clicks are part of the
+// show. A phone gets three of the cursors and its own layouts.
+//
+// To change it: the cast, blocks, layouts and copy are here; the motion feel
+// is a preset in lib/swarm.mjs (brisk, default, showcase). A layout's `copy`
+// is what the Writer types into the hero, so it must be a fact from HERO, and
+// fit the hero's narrowest rect (14px mono is 8.4px a glyph, 12px is 7.2px).
+// Its `tokens` name theme colours (lib/design.mjs) for the hero's restyle.
+
+const SWARM = {
+  title: 'Swarm rebuild',
+  seed: 7,
+  // One round through the layouts: about 17 s, then it rests.
+  cycles: 1,
+  preset: 'default',
+  cast: [
+    { id: 'planner', name: 'Planner', role: 'planner', speed: 1 },
+    { id: 'architect', name: 'Architect', role: 'architect', speed: 1.08 },
+    { id: 'designer', name: 'Designer', role: 'designer', speed: 0.96 },
+    { id: 'writer', name: 'Writer', role: 'writer', speed: 1.02 },
+    { id: 'reviewer', name: 'Reviewer', role: 'reviewer', speed: 0.94 },
+  ],
+  narrowCast: ['architect', 'writer', 'reviewer'],
+  // [fill, ink on the fill]: white ink holds 4.5:1 on each light fill, and
+  // GitHub's near-black holds it on each dark one.
+  colors: {
+    light: { planner: ['#6e40c9', '#ffffff'], architect: ['#c2410c', '#ffffff'], designer: ['#be185d', '#ffffff'], writer: ['#0f766e', '#ffffff'], reviewer: ['#8a6100', '#ffffff'] },
+    dark: { planner: ['#b392f0', '#0a0d14'], architect: ['#ff8a4c', '#0a0d14'], designer: ['#f778ba', '#0a0d14'], writer: ['#3dd6c3', '#0a0d14'], reviewer: ['#e3b341', '#0a0d14'] },
+  },
+  // In README order. Structural blocks go to the Architect first.
+  blocks: [
+    { id: 'hero', label: 'Hero', structural: true },
+    { id: 'links', label: 'Links' },
+    { id: 'shasroi', label: 'Shasroi Bazar', structural: true },
+    { id: 'projects', label: 'Projects', structural: true },
+    { id: 'learning', label: 'Learning' },
+    { id: 'stack', label: 'Stack' },
+  ],
+  // [x, y, w, h] in panel coordinates (lib/swarm.mjs GEOMETRY). The first
+  // layout is this README as it is, and where the show rests.
+  layouts: [
+    {
+      id: 'column',
+      label: 'Column',
+      copy: HERO.name,
+      tokens: { fill: 'bg', ink: 'ink', label: 'muted', bar: 'line', swatch: 'bg' },
+      wide: { hero: [150, 80, 560, 84], links: [150, 172, 560, 24], shasroi: [150, 204, 560, 56], projects: [150, 268, 560, 48], learning: [150, 324, 560, 26], stack: [150, 358, 560, 22] },
+      narrow: { hero: [24, 96, 382, 96], links: [24, 200, 382, 24], shasroi: [24, 232, 382, 64], projects: [24, 304, 382, 72], learning: [24, 384, 382, 48], stack: [24, 440, 382, 48] },
+    },
+    {
+      id: 'bento',
+      label: 'Bento',
+      copy: 'Full-stack + AI',
+      tokens: { fill: 'accentSoft', ink: 'ink', label: 'accent', bar: 'border', swatch: 'accentSoft' },
+      wide: { hero: [40, 80, 380, 140], shasroi: [428, 80, 392, 140], projects: [40, 228, 250, 152], learning: [298, 228, 250, 106], links: [298, 342, 250, 38], stack: [556, 228, 264, 152] },
+      narrow: { hero: [24, 96, 382, 112], shasroi: [24, 216, 187, 104], projects: [219, 216, 187, 168], links: [24, 328, 187, 56], learning: [24, 392, 187, 96], stack: [219, 392, 187, 96] },
+    },
+    {
+      id: 'sidebar',
+      label: 'Sidebar',
+      copy: 'Open to work',
+      tokens: { fill: 'ink', ink: 'bg', label: 'faint', bar: 'muted', swatch: 'ink' },
+      wide: { hero: [40, 80, 220, 200], links: [40, 288, 220, 92], shasroi: [268, 80, 552, 100], projects: [268, 188, 360, 192], learning: [636, 188, 184, 120], stack: [636, 316, 184, 64] },
+      narrow: { hero: [24, 96, 187, 160], links: [219, 96, 187, 76], stack: [219, 180, 187, 76], shasroi: [24, 264, 382, 80], projects: [24, 352, 250, 136], learning: [282, 352, 124, 136] },
+    },
+  ],
+}
+
+// One alt for every size: a phone shows three of the cursors, so no count.
+const swarmLabel = `${SWARM.title}, an animated demo: labelled cursors sketch a wireframe of this profile, then rearrange it as a bento grid, a sidebar layout and back to one column, retyping the headline each time. It ends on the single-column layout.`
+
+function swarmSpec(size) {
+  const cast = size === 'narrow' ? SWARM.cast.filter((c) => SWARM.narrowCast.includes(c.id)) : SWARM.cast
+  return {
+    title: SWARM.title,
+    label: swarmLabel,
+    seed: SWARM.seed,
+    cycles: SWARM.cycles,
+    preset: PRESETS[SWARM.preset],
+    geo: GEOMETRY[size],
+    cast,
+    blocks: SWARM.blocks,
+    layouts: SWARM.layouts.map((l) => ({
+      id: l.id,
+      label: l.label,
+      copy: l.copy,
+      rects: Object.fromEntries(Object.entries(l[size]).map(([k, [x, y, w, h]]) => [k, { x, y, w, h }])),
+    })),
+  }
+}
+
+const swarmLook = (t) => ({
+  cast: Object.fromEntries(Object.entries(SWARM.colors[t.name]).map(([id, [fill, ink]]) => [id, { fill, ink }])),
+  tokens: Object.fromEntries(SWARM.layouts.map((l) => [l.id, Object.fromEntries(Object.entries(l.tokens).map(([k, v]) => [k, t[v]]))])),
+})
 
 // ==================================================== Shasroi Bazar =====
 //
@@ -891,6 +993,7 @@ const link = (href, inner) => `<a href="${esc(href)}">${inner}</a>`
 const BLOCKS = () => ({
   hero: picture('hero', { width: '100%' }),
   links: `<p>${LINKS.map((l) => link(l.href, picture(`chip-${l.slug}`, { height: 38 }))).join('')}</p>`,
+  swarm: picture('swarm', { width: '100%' }),
   shasroi: link(SHASROI.repo, picture('shasroi-bazar', { width: '100%' })),
   projects: `<p>${PROJECTS.map((p) => link(p.href, picture(`card-${p.slug}`, { width: '50%', narrowWidth: 860 }))).join('')}</p>`,
   learning: `## Learning in ${NOW.month}\n\n<p>${NOW.learning.map((it) => link(it.href, picture(`learn-${it.slug}`, { width: '50%', narrowWidth: 860 }))).join('')}</p>`,
@@ -914,6 +1017,7 @@ await mkdir(OUT, { recursive: true })
 // The narrow hero stores the portrait once, over both theme halves.
 await emit('hero', hero, heroNarrow, `<defs>${PORTRAIT.glow}</defs>\n${portrait(null, NARROW_PORTRAIT)}`)
 for (const [i, l] of LINKS.entries()) await emit(`chip-${l.slug}`, (t) => chip(t, l, i))
+await emit('swarm', (t) => swarm(swarmSpec('wide'), t, swarmLook(t)), (t) => swarm(swarmSpec('narrow'), t, swarmLook(t)))
 await emit('shasroi-bazar', shasroi, shasroiNarrow)
 for (const [i, p] of PROJECTS.entries()) {
   await emit(`card-${p.slug}`, (t) => card(t, p, i), (t) => card(t, p, i, true))
