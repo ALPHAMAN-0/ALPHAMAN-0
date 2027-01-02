@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 326" width="430" height="326" role="img" aria-label="GitHub activity for ALPHAMAN-0: 5,041 contributions (all time), 2,536 commits (last 12 months), 52 new repos (last 12 months), 123 public repos, 19 stars, 36 followers, 0 day streak (current), 18 day streak (longest). Contributions per week over the last 52 weeks.">
+<style>text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif}
+.m{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace}
+.rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.fade{animation:fade .8s ease both}
+@keyframes fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.draw{stroke-dasharray:1;animation:draw 1.8s cubic-bezier(.2,.7,.2,1) .3s both}
+@keyframes draw{from{stroke-dashoffset:1}}
+.th-d{display:none}
+@media (prefers-color-scheme:dark){.th-l{display:none}.th-d{display:inline}}</style>
+<g class="th-l">
+<rect x="0.5" y="0.5" width="429" height="325" rx="18" fill="#ffffff" stroke="#d1d9e0"/>
+<g class="rise" style="animation-delay:0s">
+<text x="24" y="52" font-size="26" font-weight="600" fill="#111111" letter-spacing="-0.6">5,041</text>
+<text x="24" y="74" font-size="12" fill="#111111">contributions</text>
+<text x="24" y="90" font-size="12" fill="#6b6b6b">all time</text>
+</g>
+<g class="rise" style="animation-delay:0.05s">
+<text x="119.5" y="52" font-size="26" font-weight="600" fill="#111111" letter-spacing="-0.6">2,536</text>
+<text x="119.5" y="74" font-size="12" fill="#111111">commits</text>
+<text x="119.5" y="90" font-size="12" fill="#6b6b6b">last 12 months</text>
+</g>
+<g class="rise" style="animation-delay:0.1s">
+<text x="215" y="52" font-size="26" font-weight="600" fill="#111111" letter-spacing="-0.6">52</text>
+<text x="215" y="74" font-size="12" fill="#111111">new repos</text>
+<text x="215" y="90" font-size="12" fill="#6b6b6b">last 12 months</text>
+</g>
+<g class="rise" style="animation-delay:0.15s">
+<text x="310.5" y="52" font-size="26" font-weight="600" fill="#111111" letter-spacing="-0.6">123</text>
+<text x="310.5" y="74" font-size="12" fill="#111111">public repos</text>
+
+</g>
+<g class="rise" style="animation-delay:0.2s">
+<text x="24" y="130" font-size="26" font-weight="600" fill="#111111" letter-spacing="-0.6">19</text>
+<text x="24" y="152" font-size="12" fill="#111111">stars</text>
+
+</g>
+<g class="rise" style="animation-delay:0.25s">
+<text x="119.5" y="130" font-size="26" font-weight="600" fill="#111111" letter-spacing="-0.6">36</text>
+<text x="119.5" y="152" font-size="12" fill="#111111">followers</text>
+
+</g>
+<g class="rise" style="animation-delay:0.3s">
+<text x="215" y="130" font-size="26" font-weight="600" fill="#111111" letter-spacing="-0.6">0</text>
+<text x="215" y="152" font-size="12" fill="#111111">day streak</text>
+<text x="215" y="168" font-size="12" fill="#6b6b6b">current</text>
+</g>
+<g class="rise" style="animation-delay:0.35s">
+<text x="310.5" y="130" font-size="26" font-weight="600" fill="#111111" letter-spacing="-0.6">18</text>
+<text x="310.5" y="152" font-size="12" fill="#111111">day streak</text>
+<text x="310.5" y="168" font-size="12" fill="#6b6b6b">longest</text>
+</g>
+<line x1="24" y1="274" x2="406" y2="274" stroke="#e6e6e6"/>
+<path class="fade" style="animation-delay:0.6s" d="M24 272.3L31.5 273.1L39 270.9L46.5 272.3L54 273L61.5 272.5L68.9 272.8L76.4 273.7L83.9 273.5L91.4 272.8L98.9 272.1L106.4 264.1L113.9 271.8L121.4 272.3L128.9 269.6L136.4 270.4L143.8 271.4L151.3 269.4L158.8 271.6L166.3 267.2L173.8 264.6L181.3 267.7L188.8 271.8L196.3 267.7L203.8 272.8L211.3 270.8L218.7 264.6L226.2 265.1L233.7 272L241.2 267.9L248.7 270.8L256.2 269.1L263.7 267.2L271.2 259.5L278.7 269.1L286.2 245.2L293.6 224.6L301.1 260.2L308.6 262.1L316.1 243L323.6 253.7L331.1 212L338.6 253.2L346.1 212L353.6 262.1L361.1 250.2L368.5 252.9L376 226.8L383.5 212L391 266.2L398.5 212L406 227.3L406 274L24 274Z" fill="#e8eefc"/>
+<path class="draw" pathLength="1" d="M24 272.3L31.5 273.1L39 270.9L46.5 272.3L54 273L61.5 272.5L68.9 272.8L76.4 273.7L83.9 273.5L91.4 272.8L98.9 272.1L106.4 264.1L113.9 271.8L121.4 272.3L128.9 269.6L136.4 270.4L143.8 271.4L151.3 269.4L158.8 271.6L166.3 267.2L173.8 264.6L181.3 267.7L188.8 271.8L196.3 267.7L203.8 272.8L211.3 270.8L218.7 264.6L226.2 265.1L233.7 272L241.2 267.9L248.7 270.8L256.2 269.1L263.7 267.2L271.2 259.5L278.7 269.1L286.2 245.2L293.6 224.6L301.1 260.2L308.6 262.1L316.1 243L323.6 253.7L331.1 212L338.6 253.2L346.1 212L353.6 262.1L361.1 250.2L368.5 252.9L376 226.8L383.5 212L391 266.2L398.5 212L406 227.3" fill="none" stroke="#1a4be0" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="24" y="306" font-size="12" fill="#6b6b6b">Contributions per week, last 52 weeks</text>
+</g>
+<g class="th-d">
+<rect x="0.5" y="0.5" width="429" height="325" rx="18" fill="#0d1117" stroke="#3d444d"/>
+<g class="rise" style="animation-delay:0s">
+<text x="24" y="52" font-size="26" font-weight="600" fill="#e9edf3" letter-spacing="-0.6">5,041</text>
+<text x="24" y="74" font-size="12" fill="#e9edf3">contributions</text>
+<text x="24" y="90" font-size="12" fill="#8891a1">all time</text>
+</g>
+<g class="rise" style="animation-delay:0.05s">
+<text x="119.5" y="52" font-size="26" font-weight="600" fill="#e9edf3" letter-spacing="-0.6">2,536</text>
+<text x="119.5" y="74" font-size="12" fill="#e9edf3">commits</text>
+<text x="119.5" y="90" font-size="12" fill="#8891a1">last 12 months</text>
+</g>
+<g class="rise" style="animation-delay:0.1s">
+<text x="215" y="52" font-size="26" font-weight="600" fill="#e9edf3" letter-spacing="-0.6">52</text>
+<text x="215" y="74" font-size="12" fill="#e9edf3">new repos</text>
+<text x="215" y="90" font-size="12" fill="#8891a1">last 12 months</text>
+</g>
+<g class="rise" style="animation-delay:0.15s">
+<text x="310.5" y="52" font-size="26" font-weight="600" fill="#e9edf3" letter-spacing="-0.6">123</text>
+<text x="310.5" y="74" font-size="12" fill="#e9edf3">public repos</text>
+
+</g>
+<g class="rise" style="animation-delay:0.2s">
+<text x="24" y="130" font-size="26" font-weight="600" fill="#e9edf3" letter-spacing="-0.6">19</text>
+<text x="24" y="152" font-size="12" fill="#e9edf3">stars</text>
+
+</g>
+<g class="rise" style="animation-delay:0.25s">
+<text x="119.5" y="130" font-size="26" font-weight="600" fill="#e9edf3" letter-spacing="-0.6">36</text>
+<text x="119.5" y="152" font-size="12" fill="#e9edf3">followers</text>
+
+</g>
+<g class="rise" style="animation-delay:0.3s">
+<text x="215" y="130" font-size="26" font-weight="600" fill="#e9edf3" letter-spacing="-0.6">0</text>
+<text x="215" y="152" font-size="12" fill="#e9edf3">day streak</text>
+<text x="215" y="168" font-size="12" fill="#8891a1">current</text>
+</g>
+<g class="rise" style="animation-delay:0.35s">
+<text x="310.5" y="130" font-size="26" font-weight="600" fill="#e9edf3" letter-spacing="-0.6">18</text>
+<text x="310.5" y="152" font-size="12" fill="#e9edf3">day streak</text>
+<text x="310.5" y="168" font-size="12" fill="#8891a1">longest</text>
+</g>
+<line x1="24" y1="274" x2="406" y2="274" stroke="#202838"/>
+<path class="fade" style="animation-delay:0.6s" d="M24 272.3L31.5 273.1L39 270.9L46.5 272.3L54 273L61.5 272.5L68.9 272.8L76.4 273.7L83.9 273.5L91.4 272.8L98.9 272.1L106.4 264.1L113.9 271.8L121.4 272.3L128.9 269.6L136.4 270.4L143.8 271.4L151.3 269.4L158.8 271.6L166.3 267.2L173.8 264.6L181.3 267.7L188.8 271.8L196.3 267.7L203.8 272.8L211.3 270.8L218.7 264.6L226.2 265.1L233.7 272L241.2 267.9L248.7 270.8L256.2 269.1L263.7 267.2L271.2 259.5L278.7 269.1L286.2 245.2L293.6 224.6L301.1 260.2L308.6 262.1L316.1 243L323.6 253.7L331.1 212L338.6 253.2L346.1 212L353.6 262.1L361.1 250.2L368.5 252.9L376 226.8L383.5 212L391 266.2L398.5 212L406 227.3L406 274L24 274Z" fill="#12263a"/>
+<path class="draw" pathLength="1" d="M24 272.3L31.5 273.1L39 270.9L46.5 272.3L54 273L61.5 272.5L68.9 272.8L76.4 273.7L83.9 273.5L91.4 272.8L98.9 272.1L106.4 264.1L113.9 271.8L121.4 272.3L128.9 269.6L136.4 270.4L143.8 271.4L151.3 269.4L158.8 271.6L166.3 267.2L173.8 264.6L181.3 267.7L188.8 271.8L196.3 267.7L203.8 272.8L211.3 270.8L218.7 264.6L226.2 265.1L233.7 272L241.2 267.9L248.7 270.8L256.2 269.1L263.7 267.2L271.2 259.5L278.7 269.1L286.2 245.2L293.6 224.6L301.1 260.2L308.6 262.1L316.1 243L323.6 253.7L331.1 212L338.6 253.2L346.1 212L353.6 262.1L361.1 250.2L368.5 252.9L376 226.8L383.5 212L391 266.2L398.5 212L406 227.3" fill="none" stroke="#5ab9fc" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="24" y="306" font-size="12" fill="#8891a1">Contributions per week, last 52 weeks</text>
+</g>
+</svg>
